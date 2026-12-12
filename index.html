@@ -144,32 +144,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;family=Mulish:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
-    [hidden] { display: none !important; }
-    #teleprompter-script::-webkit-scrollbar {
-      width: 6px;
-    }
-    #teleprompter-script::-webkit-scrollbar-thumb {
-      background: rgba(196, 206, 77, 0.35);
-      border-radius: 9999px;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-secondary selection:text-dark-on-secondary">
 
   <!-- Full-Page Live Video Stage -->
-  <main class="relative min-h-screen w-full overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <main class="relative min-h-screen w-full overflow-hidden flex flex-col justify-between">
 
     <!-- Background Live Video Layer (Webcam Stream + Studio Fallback) -->
     <div class="absolute inset-0 z-0">
@@ -185,498 +165,255 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-wrap items-center gap-gutter-sm">
         <div class="inline-flex items-center gap-gutter-sm rounded-full bg-dark-surface-container/75 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
           <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">videocam</span>
-          <span class="font-headline text-label-lg text-dark-on-surface" data-design-text-token="label-lg">CueCam</span>
+          <span class="font-headline text-label-lg text-dark-on-surface">CueCam</span>
         </div>
 
         <div class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container/75 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
           <span class="material-symbols-outlined text-body-lg text-dark-on-surface-variant" aria-hidden="true">photo_camera</span>
           <select id="camera-select" aria-label="Select camera" class="bg-transparent border-0 p-0 pr-gutter-md text-label-sm font-label text-dark-on-surface focus:ring-0 cursor-pointer max-w-[180px] truncate">
-            <option value="default" class="bg-dark-surface-container text-dark-on-surface">FaceTime HD (1080p)</option>
-            <option value="external" class="bg-dark-surface-container text-dark-on-surface">Sony ZV-E10 USB</option>
+            <option value="default" class="bg-dark-surface-container text-dark-on-surface">Default Camera</option>
           </select>
         </div>
 
         <div class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container/75 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
           <span class="material-symbols-outlined text-body-lg text-dark-on-surface-variant" aria-hidden="true">mic</span>
           <select id="mic-select" aria-label="Select microphone" class="bg-transparent border-0 p-0 pr-gutter-md text-label-sm font-label text-dark-on-surface focus:ring-0 cursor-pointer max-w-[180px] truncate">
-            <option value="default" class="bg-dark-surface-container text-dark-on-surface">Shure MV7 Podcast</option>
-            <option value="array" class="bg-dark-surface-container text-dark-on-surface">Studio Array Mic</option>
+            <option value="default" class="bg-dark-surface-container text-dark-on-surface">Default Microphone</option>
           </select>
         </div>
 
-        <button id="enable-cam-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-dark-primary-container/85 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/40 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-secondary">
+        <button id="enable-cam-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-dark-primary-container/85 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/40 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-secondary">
           <span class="material-symbols-outlined text-body-md text-dark-secondary" aria-hidden="true">sensors</span>
-          <span id="enable-cam-label" data-design-text-token="label-sm">Allow Live Cam</span>
+          <span id="enable-cam-label">Allow Live Cam</span>
         </button>
       </div>
 
       <!-- Center: Live Recording Timer Pill -->
       <div class="inline-flex items-center gap-gutter-sm rounded-full bg-dark-surface-container/80 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
-        <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-record-live" aria-hidden="true"></span>
-        <span id="rec-status-label" class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">REC</span>
-        <span id="rec-timer" class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">00:01:42</span>
+        <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-record-live opacity-40" aria-hidden="true"></span>
+        <span id="rec-status-label" class="font-label text-label-sm text-dark-on-surface">STANDBY</span>
+        <span id="rec-timer" class="font-mono text-mono-md text-dark-on-surface tabular-nums">00:00:00</span>
       </div>
 
-      <!-- Right: Mirror Toggle + Task Queue Toggle -->
+      <!-- Right: Mirror Toggle + Gemini Key + Task Queue Toggle -->
       <div class="flex items-center gap-gutter-sm">
         <div class="inline-flex items-center gap-gutter-sm rounded-full bg-dark-surface-container/75 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
-          <!-- COMPONENT: toggle-label -->
-          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="inline-flex items-center gap-gutter-sm cursor-pointer">
-            <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Mirror text</span>
+          <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+            <span class="font-label text-label-sm text-dark-on-surface">Mirror text</span>
             <button id="mirror-toggle-btn" type="button" role="switch" aria-checked="false" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-dark-surface-variant transition-colors duration-state-change ease-state-change">
               <span id="mirror-toggle-thumb" class="pointer-events-none inline-block h-4 w-4 translate-x-0 rounded-full bg-dark-on-surface shadow transition-transform duration-state-change ease-state-change"></span>
             </button>
           </label>
         </div>
 
-        <!-- COMPONENT: button-icon -->
-        <button id="queue-drawer-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle task queue" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container/75 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/40 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-secondary">
+        <button id="gemini-settings-btn" type="button" aria-label="Configure Gemini API key" title="Configure Gemini API key" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container/75 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/40 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-secondary">
+          <span class="material-symbols-outlined text-title-md text-dark-secondary">key</span>
+        </button>
+
+        <button id="queue-drawer-btn" type="button" aria-label="Toggle task queue" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container/75 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/40 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-secondary">
           <span class="material-symbols-outlined text-title-md">playlist_play</span>
         </button>
       </div>
     </header>
 
+    <!-- Recording Ready Banner (shown after stopping a real recording) -->
+    <div id="recording-banner" hidden class="relative z-20 mx-auto mt-gutter-sm inline-flex flex-wrap items-center gap-gutter-sm rounded-full bg-dark-surface-container-high/90 backdrop-blur-md border border-dark-secondary/50 px-gutter-md py-gutter-xs shadow-xl">
+      <span class="material-symbols-outlined text-body-lg text-dark-secondary" aria-hidden="true">check_circle</span>
+      <span id="recording-meta" class="font-label text-label-sm text-dark-on-surface">Recording ready</span>
+      <button id="preview-recording-btn" type="button" class="rounded-full bg-dark-primary-container px-gutter-md py-gutter-xs font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-bright transition-colors">Preview</button>
+      <a id="download-recording-link" download="cuecam-recording.webm" class="rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-dark-tertiary transition-colors cursor-pointer">Download</a>
+      <button id="dismiss-recording-btn" type="button" aria-label="Dismiss recording notice" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-body-lg">close</span>
+      </button>
+    </div>
+
     <!-- Center Stage: Translucent Lower-Opacity Gemini Teleprompter Overlay -->
     <section aria-label="Gemini Teleprompter" class="relative z-10 w-full max-w-3xl mx-auto px-gutter-lg my-auto flex flex-col gap-gutter-md">
 
       <!-- Translucent Teleprompter Card -->
-      <article id="teleprompter-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-xl bg-dark-surface-container/55 backdrop-blur-md border border-dark-outline-variant/40 p-gutter-lg shadow-2xl flex flex-col gap-gutter-md">
+      <article id="teleprompter-card" class="w-full rounded-xl bg-dark-surface-container/55 backdrop-blur-md border border-dark-outline-variant/40 p-gutter-lg shadow-2xl flex flex-col gap-gutter-md">
         <!-- Prompter Header -->
         <header class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/30 pb-gutter-sm">
           <div class="flex items-center gap-gutter-sm">
             <span class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-secondary/20 border border-dark-secondary/40 px-gutter-sm py-gutter-xs">
               <span class="material-symbols-outlined text-body-md text-dark-secondary" aria-hidden="true">auto_awesome</span>
-              <span class="font-label text-label-sm text-dark-secondary" data-design-text-token="label-sm">Gemini Cueing</span>
+              <span id="gemini-mode-badge" class="font-label text-label-sm text-dark-secondary">Gemini Cueing</span>
             </span>
-            <h1 id="prompter-title" class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Q4 Investor Update</h1>
+            <h1 id="prompter-title" class="font-title text-title-md text-dark-on-surface">Q4 Investor Update</h1>
           </div>
-          <div class="flex items-center gap-gutter-md">
-            <span id="wpm-badge" class="font-mono text-mono-md text-dark-secondary tabular-nums" data-design-text-token="mono-md">135 WPM</span>
-            <span id="opacity-badge" class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">55% opacity</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="edit-script-btn" type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container-high/70 border border-dark-outline-variant/40 px-gutter-sm py-gutter-xs font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-bright transition-colors">
+              <span class="material-symbols-outlined text-body-md text-dark-secondary" aria-hidden="true">edit_note</span>
+              <span>Edit script</span>
+            </button>
+            <button id="reset-scroll-btn" type="button" title="Reset to top" class="inline-flex items-center justify-center rounded-full bg-dark-surface-container-high/70 border border-dark-outline-variant/40 w-7 h-7 text-dark-on-surface hover:bg-dark-surface-bright transition-colors">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+            </button>
+            <span id="wpm-badge" class="font-mono text-mono-md text-dark-secondary tabular-nums">135 WPM</span>
+            <span id="opacity-badge" class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">55% opacity</span>
           </div>
         </header>
 
-        <!-- Scrolling Teleprompter Script Lines -->
+        <!-- Scrolling Teleprompter Script Lines (dynamically rendered) -->
         <div id="teleprompter-script" class="flex flex-col gap-gutter-md py-gutter-sm max-h-[34vh] overflow-y-auto pr-gutter-xs transition-transform duration-state-change">
-          <p id="prev-script-line" class="font-body text-body-lg text-dark-on-surface-variant/85 text-pretty" data-design-text-token="body-lg">
-            Thanks everyone for joining our Q4 update. We closed the quarter at $4.2M ARR, up 38% quarter-over-quarter.
-          </p>
-
-          <div class="rounded-md bg-dark-surface-container-highest/50 border border-dark-secondary/40 px-gutter-md py-gutter-md">
-            <p id="active-script-line" class="font-headline text-headline-lg text-dark-on-surface text-balance" data-design-text-token="headline-lg">
-              Our biggest momentum came from enterprise studio teams adopting live AI cueing across weekly executive briefings.
-            </p>
-          </div>
-
-          <p id="next-script-line" class="font-headline text-headline-md text-dark-on-surface-variant text-pretty" data-design-text-token="headline-md">
-            Next, let&#39;s look at net dollar retention and our Q1 product roadmap milestones.
-          </p>
-
-          <p class="font-body text-body-lg text-dark-on-surface-variant/80 text-pretty" data-design-text-token="body-lg">
-            We enter Q1 with 24 months of runway, two key ML engineering hires starting Monday, and strong enterprise pipeline coverage.
-          </p>
         </div>
 
         <!-- Gemini Live Next-Line Suggestion Card -->
-        <article id="gemini-suggestion-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full rounded-md bg-dark-primary-container/60 border border-dark-secondary/40 p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <article id="gemini-suggestion-card" class="w-full rounded-md bg-dark-primary-container/60 border border-dark-secondary/40 p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <div class="flex items-center gap-gutter-xs">
               <span class="material-symbols-outlined text-body-lg text-dark-secondary" aria-hidden="true">auto_awesome</span>
-              <span class="font-label text-label-sm text-dark-secondary" data-design-text-token="label-sm">Gemini suggested next line</span>
+              <span class="font-label text-label-sm text-dark-secondary">Gemini suggested next line</span>
             </div>
-            <p id="gemini-suggestion-text" class="font-body text-body-md text-dark-on-surface text-pretty" data-design-text-token="body-md">
-              &#34;Net dollar retention reached 124% this quarter, driven by multi-seat studio expansions.&#34;
+            <p id="gemini-suggestion-text" class="font-body text-body-md text-dark-on-surface text-pretty">
+              "Net dollar retention reached 124% this quarter, driven by multi-seat studio expansions."
             </p>
           </div>
           <div class="flex items-center gap-gutter-sm shrink-0">
             <button id="skip-cue-btn" type="button" class="rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
-              <span data-design-text-token="label-sm">Skip</span>
+              <span>New cue</span>
             </button>
             <button id="pin-cue-btn" type="button" class="rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-dark-tertiary transition-colors duration-state-change">
-              <span data-design-text-token="label-sm">Pin to prompter</span>
+              <span>Pin to prompter</span>
             </button>
           </div>
         </article>
 
         <!-- Open Gemini to Add Task Bar -->
         <form id="gemini-task-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm pt-gutter-xs">
-          <!-- COMPONENT: input-field-icon -->
-          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex-1">
+          <label class="flex-1">
             <span class="sr-only">Ask Gemini to add a task or cue</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-body-lg text-dark-secondary absolute left-3 pointer-events-none" aria-hidden="true">auto_awesome</span>
-              <input id="gemini-task-input" type="text" placeholder="Open Gemini: add a task or talking point to cue..." class="w-full rounded-full bg-dark-surface-container-lowest/75 border border-dark-outline-variant/60 pl-10 pr-gutter-md py-gutter-sm text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
+              <input id="gemini-task-input" type="text" placeholder="Ask Gemini or type a talking point to cue..." class="w-full rounded-full bg-dark-surface-container-lowest/75 border border-dark-outline-variant/60 pl-10 pr-gutter-md py-gutter-sm text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
             </div>
           </label>
 
-          <!-- COMPONENT: button-primary -->
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-secondary active:scale-95 shrink-0">
+          <button id="add-task-btn" type="submit" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-secondary active:scale-95 shrink-0">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add_task</span>
-            <span data-design-text-token="label-lg">Add task</span>
+            <span>Add cue</span>
           </button>
         </form>
       </article>
     </section>
 
     <!-- Collapsible Task Queue Drawer (Right Floating Panel) -->
-    <aside id="task-queue-drawer" hidden aria-label="Teleprompter Task Queue" class="fixed right-6 top-20 z-30 w-80 rounded-lg bg-dark-surface-container/85 backdrop-blur-md border border-dark-outline-variant/40 p-gutter-md shadow-2xl flex flex-col gap-gutter-sm">
+    <aside id="task-queue-drawer" hidden aria-label="Teleprompter Task Queue" class="fixed right-6 top-20 z-30 w-80 rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant/40 p-gutter-md shadow-2xl flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between pb-gutter-xs border-b border-dark-outline-variant/30">
-        <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Task queue</h2>
-        <span id="queue-count-badge" class="font-mono text-label-sm text-dark-secondary tabular-nums" data-design-text-token="label-sm">3 tasks</span>
+        <h2 class="font-title text-title-md text-dark-on-surface">Task queue</h2>
+        <span id="queue-count-badge" class="font-mono text-label-sm text-dark-secondary tabular-nums">3 tasks</span>
       </div>
       <div id="task-queue-list" class="flex flex-col gap-gutter-sm max-h-80 overflow-y-auto">
-        <!-- COMPONENT: card-interactive-2 -->
-        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="task-item w-full rounded-md bg-dark-surface-container-high/80 border border-dark-secondary/40 p-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-bright cursor-pointer flex flex-col gap-gutter-xs">
-          <header class="flex items-center justify-between gap-gutter-sm">
-            <h3 class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">1. Q4 ARR &amp; Momentum</h3>
-            <span class="font-mono text-label-sm text-dark-secondary tabular-nums" data-design-text-token="label-sm">Live</span>
-          </header>
-          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
-            Share $4.2M ARR and 38% QoQ enterprise adoption.
-          </p>
-        </div>
-
-        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="task-item w-full rounded-md bg-dark-surface-container-low/75 border border-dark-outline-variant/30 p-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high/85 cursor-pointer flex flex-col gap-gutter-xs">
-          <header class="flex items-center justify-between gap-gutter-sm">
-            <h3 class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">2. Enterprise Retention</h3>
-            <span class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">00:45</span>
-          </header>
-          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
-            Highlight 124% NRR and multi-seat studio expansions.
-          </p>
-        </div>
-
-        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="task-item w-full rounded-md bg-dark-surface-container-low/75 border border-dark-outline-variant/30 p-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high/85 cursor-pointer flex flex-col gap-gutter-xs">
-          <header class="flex items-center justify-between gap-gutter-sm">
-            <h3 class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">3. Q1 Runway &amp; Hiring</h3>
-            <span class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">01:30</span>
-          </header>
-          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
-            Outline 24-month runway and two key ML engineering hires.
-          </p>
-        </div>
       </div>
     </aside>
+
+    <!-- Script Editor Modal -->
+    <div id="script-editor-modal" hidden role="dialog" aria-modal="true" aria-labelledby="script-editor-heading" class="fixed inset-0 z-40 flex items-center justify-center bg-dark-scrim/70 backdrop-blur-sm p-gutter-md">
+      <div class="w-full max-w-2xl rounded-xl bg-dark-surface-container border border-dark-outline-variant/50 p-gutter-lg shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant/30 pb-gutter-sm">
+          <h2 id="script-editor-heading" class="font-title text-title-md text-dark-on-surface">Edit Teleprompter Script</h2>
+          <button id="close-script-modal-btn" type="button" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Session Title</span>
+          <input id="script-title-input" type="text" class="w-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant/60 px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Script Lines (one paragraph per cue)</span>
+          <textarea id="script-body-input" rows="8" class="w-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant/60 p-gutter-md text-body-md text-dark-on-surface focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary"></textarea>
+        </label>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button id="reset-script-default-btn" type="button" class="rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface">Reset to sample</button>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="cancel-script-modal-btn" type="button" class="rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface">Cancel</button>
+            <button id="save-script-btn" type="button" class="rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-lg py-gutter-xs font-label text-label-lg hover:bg-dark-tertiary">Save script</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gemini API Key Settings Modal -->
+    <div id="gemini-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gemini-settings-heading" class="fixed inset-0 z-40 flex items-center justify-center bg-dark-scrim/70 backdrop-blur-sm p-gutter-md">
+      <div class="w-full max-w-md rounded-xl bg-dark-surface-container border border-dark-outline-variant/50 p-gutter-lg shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant/30 pb-gutter-sm">
+          <h2 id="gemini-settings-heading" class="font-title text-title-md text-dark-on-surface">Gemini Live Cueing</h2>
+          <button id="close-gemini-modal-btn" type="button" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <p class="font-body text-body-md text-dark-on-surface-variant">
+          Add a Gemini API key to generate live talking points with <code class="font-mono text-dark-secondary">gemini-2.5-flash</code>. Stored only in your browser's <code class="font-mono">localStorage</code>.
+        </p>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Gemini API Key</span>
+          <input id="gemini-api-key-input" type="password" placeholder="AIza..." class="w-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant/60 px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
+        </label>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button id="clear-gemini-key-btn" type="button" class="rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-dark-error hover:underline">Clear key</button>
+          <button id="save-gemini-key-btn" type="button" class="rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-lg py-gutter-xs font-label text-label-lg hover:bg-dark-tertiary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recording Preview Modal -->
+    <div id="preview-modal" hidden role="dialog" aria-modal="true" aria-labelledby="preview-heading" class="fixed inset-0 z-40 flex items-center justify-center bg-dark-scrim/80 backdrop-blur-sm p-gutter-md">
+      <div class="w-full max-w-2xl rounded-xl bg-dark-surface-container border border-dark-outline-variant/50 p-gutter-lg shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant/30 pb-gutter-sm">
+          <h2 id="preview-heading" class="font-title text-title-md text-dark-on-surface">Recorded Take Preview</h2>
+          <button id="close-preview-modal-btn" type="button" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <video id="recorded-preview-video" controls class="w-full rounded-lg bg-black max-h-[60vh]"></video>
+      </div>
+    </div>
 
     <!-- Bottom Floating Transport Dock -->
     <footer class="relative z-20 w-full px-gutter-lg pb-gutter-lg flex justify-center">
       <div class="inline-flex flex-wrap items-center justify-center gap-gutter-md rounded-full bg-dark-surface-container/80 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-lg py-gutter-sm shadow-2xl">
         <!-- Record Button -->
-        <button id="record-btn" data-component-id="button-record" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-record-live text-on-record-live px-gutter-md py-gutter-xs font-label text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-record-live active:scale-95">
+        <button id="record-btn" type="button" title="Shortcut: R" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-record-live text-on-record-live px-gutter-md py-gutter-xs font-label text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-record-live active:scale-95">
           <span class="w-2.5 h-2.5 rounded-full bg-on-record-live" aria-hidden="true"></span>
-          <span id="record-btn-label" data-design-text-token="label-lg">Stop recording</span>
+          <span id="record-btn-label">Start recording</span>
         </button>
 
         <!-- Play / Pause Auto-Scroll -->
-        <button id="play-scroll-btn" type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container-high/80 text-dark-on-surface border border-dark-outline-variant/40 px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-dark-surface-bright transition-colors duration-state-change">
-          <span id="play-scroll-icon" class="material-symbols-outlined text-body-lg text-dark-secondary" aria-hidden="true">pause</span>
-          <span id="play-scroll-label" data-design-text-token="label-sm">Scrolling</span>
+        <button id="play-scroll-btn" type="button" title="Shortcut: Space" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container-high/80 text-dark-on-surface border border-dark-outline-variant/40 px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-dark-surface-bright transition-colors duration-state-change">
+          <span id="play-scroll-icon" class="material-symbols-outlined text-body-lg text-dark-secondary" aria-hidden="true">play_arrow</span>
+          <span id="play-scroll-label">Paused</span>
         </button>
 
         <!-- Scroll Speed Slider -->
-        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex items-center gap-gutter-sm">
-          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Speed</span>
+        <label class="flex items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Speed</span>
           <input id="speed-slider" type="range" min="80" max="220" value="135" step="5" class="w-20 accent-dark-secondary cursor-pointer">
-          <span id="speed-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums" data-design-text-token="label-sm">135</span>
+          <span id="speed-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums">135</span>
         </label>
 
         <!-- Text Size Slider -->
-        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex items-center gap-gutter-sm">
-          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Size</span>
-          <input id="size-slider" type="range" min="24" max="42" value="32" step="2" class="w-20 accent-dark-secondary cursor-pointer">
-          <span id="size-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums" data-design-text-token="label-sm">32px</span>
+        <label class="flex items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Size</span>
+          <input id="size-slider" type="range" min="20" max="42" value="30" step="2" class="w-20 accent-dark-secondary cursor-pointer">
+          <span id="size-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums">30px</span>
         </label>
 
         <!-- Opacity Slider -->
-        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex items-center gap-gutter-sm">
-          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Opacity</span>
-          <input id="opacity-slider" type="range" min="30" max="85" value="55" step="5" class="w-20 accent-dark-secondary cursor-pointer">
-          <span id="opacity-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums" data-design-text-token="label-sm">55%</span>
+        <label class="flex items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Opacity</span>
+          <input id="opacity-slider" type="range" min="25" max="90" value="55" step="5" class="w-20 accent-dark-secondary cursor-pointer">
+          <span id="opacity-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums">55%</span>
         </label>
 
         <!-- Task Queue Toggle Pill -->
         <button id="queue-dock-btn" type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-primary-container/80 text-dark-on-surface border border-dark-outline-variant/40 px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-dark-surface-bright transition-colors duration-state-change">
           <span class="material-symbols-outlined text-body-lg text-dark-secondary" aria-hidden="true">checklist</span>
-          <span id="queue-dock-label" data-design-text-token="label-sm">Queue (3)</span>
+          <span id="queue-dock-label">Queue (3)</span>
         </button>
       </div>
     </footer>
   </main>
 
-  <script>
-    (function () {
-      const enableCamBtn = document.getElementById('enable-cam-btn');
-      const enableCamLabel = document.getElementById('enable-cam-label');
-      const videoEl = document.getElementById('live-webcam-video');
-      const fallbackImg = document.getElementById('studio-feed-fallback');
-      const cameraSelect = document.getElementById('camera-select');
-      const micSelect = document.getElementById('mic-select');
-
-      const mirrorBtn = document.getElementById('mirror-toggle-btn');
-      const mirrorThumb = document.getElementById('mirror-toggle-thumb');
-      const scriptEl = document.getElementById('teleprompter-script');
-
-      const queueDrawerBtn = document.getElementById('queue-drawer-btn');
-      const queueDockBtn = document.getElementById('queue-dock-btn');
-      const queueDrawer = document.getElementById('task-queue-drawer');
-      const queueList = document.getElementById('task-queue-list');
-      const queueCountBadge = document.getElementById('queue-count-badge');
-      const queueDockLabel = document.getElementById('queue-dock-label');
-
-      const geminiForm = document.getElementById('gemini-task-form');
-      const geminiInput = document.getElementById('gemini-task-input');
-      const activeLine = document.getElementById('active-script-line');
-      const nextLine = document.getElementById('next-script-line');
-      const pinCueBtn = document.getElementById('pin-cue-btn');
-      const skipCueBtn = document.getElementById('skip-cue-btn');
-      const suggestionText = document.getElementById('gemini-suggestion-text');
-
-      const playScrollBtn = document.getElementById('play-scroll-btn');
-      const playScrollIcon = document.getElementById('play-scroll-icon');
-      const playScrollLabel = document.getElementById('play-scroll-label');
-
-      const speedSlider = document.getElementById('speed-slider');
-      const speedValue = document.getElementById('speed-value');
-      const wpmBadge = document.getElementById('wpm-badge');
-
-      const sizeSlider = document.getElementById('size-slider');
-      const sizeValue = document.getElementById('size-value');
-
-      const opacitySlider = document.getElementById('opacity-slider');
-      const opacityValue = document.getElementById('opacity-value');
-      const opacityBadge = document.getElementById('opacity-badge');
-      const prompterCard = document.getElementById('teleprompter-card');
-
-      const recordBtn = document.getElementById('record-btn');
-      const recordBtnLabel = document.getElementById('record-btn-label');
-      const recTimer = document.getElementById('rec-timer');
-      const recDot = document.getElementById('rec-dot');
-      const recStatusLabel = document.getElementById('rec-status-label');
-
-      let activeStream = null;
-      let isRecording = true;
-      let isScrolling = true;
-      let secondsElapsed = 102;
-      let taskCount = 3;
-
-      const suggestions = [
-        '"Net dollar retention reached 124% this quarter, driven by multi-seat studio expansions."',
-        '"Our AI cueing engine reduced creator retake time by 42% across 1,200 recorded updates."',
-        '"We enter Q1 with 24 months of runway and two senior ML hires starting Monday."'
-      ];
-      let suggestionIdx = 0;
-
-      // Populate real camera/mic devices when permission is granted
-      function refreshDevices() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-        navigator.mediaDevices.enumerateDevices().then(function (devices) {
-          const cams = devices.filter(function (d) { return d.kind === 'videoinput'; });
-          const mics = devices.filter(function (d) { return d.kind === 'audioinput'; });
-
-          if (cams.length > 0 && cams[0].label) {
-            cameraSelect.innerHTML = '';
-            cams.forEach(function (cam, i) {
-              const opt = document.createElement('option');
-              opt.value = cam.deviceId;
-              opt.textContent = cam.label || 'Camera ' + (i + 1);
-              opt.className = 'bg-dark-surface-container text-dark-on-surface';
-              cameraSelect.appendChild(opt);
-            });
-          }
-
-          if (mics.length > 0 && mics[0].label) {
-            micSelect.innerHTML = '';
-            mics.forEach(function (mic, i) {
-              const opt = document.createElement('option');
-              opt.value = mic.deviceId;
-              opt.textContent = mic.label || 'Microphone ' + (i + 1);
-              opt.className = 'bg-dark-surface-container text-dark-on-surface';
-              micSelect.appendChild(opt);
-            });
-          }
-        });
-      }
-
-      function startWebcam(videoDeviceId, audioDeviceId) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          enableCamLabel.textContent = 'Studio Preview';
-          return;
-        }
-        if (activeStream) {
-          activeStream.getTracks().forEach(function (t) { t.stop(); });
-        }
-        const constraints = {
-          video: videoDeviceId && videoDeviceId !== 'default' && videoDeviceId !== 'external'
-            ? { deviceId: { exact: videoDeviceId } }
-            : true,
-          audio: audioDeviceId && audioDeviceId !== 'default' && audioDeviceId !== 'array'
-            ? { deviceId: { exact: audioDeviceId } }
-            : true
-        };
-        navigator.mediaDevices.getUserMedia(constraints)
-          .then(function (stream) {
-            activeStream = stream;
-            videoEl.srcObject = stream;
-            videoEl.hidden = false;
-            fallbackImg.hidden = true;
-            enableCamLabel.textContent = 'Live Cam On';
-            refreshDevices();
-          })
-          .catch(function () {
-            enableCamLabel.textContent = 'Allow Live Cam';
-          });
-      }
-
-      // Live Camera Access on button click and auto-try on load
-      if (enableCamBtn) {
-        enableCamBtn.addEventListener('click', function () {
-          startWebcam(cameraSelect.value, micSelect.value);
-        });
-      }
-      cameraSelect.addEventListener('change', function () {
-        if (activeStream) startWebcam(cameraSelect.value, micSelect.value);
-      });
-      micSelect.addEventListener('change', function () {
-        if (activeStream) startWebcam(cameraSelect.value, micSelect.value);
-      });
-      startWebcam();
-
-      // Mirror Toggle
-      mirrorBtn.addEventListener('click', function () {
-        const checked = mirrorBtn.getAttribute('aria-checked') === 'true';
-        const next = !checked;
-        mirrorBtn.setAttribute('aria-checked', String(next));
-        if (next) {
-          mirrorBtn.classList.remove('bg-dark-surface-variant');
-          mirrorBtn.classList.add('bg-dark-secondary');
-          mirrorThumb.classList.add('translate-x-5', 'bg-dark-on-secondary');
-          mirrorThumb.classList.remove('translate-x-0', 'bg-dark-on-surface');
-          scriptEl.classList.add('scale-x-[-1]');
-        } else {
-          mirrorBtn.classList.add('bg-dark-surface-variant');
-          mirrorBtn.classList.remove('bg-dark-secondary');
-          mirrorThumb.classList.remove('translate-x-5', 'bg-dark-on-secondary');
-          mirrorThumb.classList.add('translate-x-0', 'bg-dark-on-surface');
-          scriptEl.classList.remove('scale-x-[-1]');
-        }
-      });
-
-      // Task Queue Drawer Toggle
-      function toggleQueue() {
-        const isHidden = queueDrawer.hidden;
-        queueDrawer.hidden = !isHidden;
-        queueDrawerBtn.setAttribute('aria-expanded', String(isHidden));
-      }
-      queueDrawerBtn.addEventListener('click', toggleQueue);
-      queueDockBtn.addEventListener('click', toggleQueue);
-
-      // Click task item to cue it in the teleprompter
-      queueList.addEventListener('click', function (e) {
-        const item = e.target.closest('.task-item');
-        if (!item) return;
-        const text = item.querySelector('p').textContent.trim();
-        activeLine.textContent = text;
-        scriptEl.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      // Gemini Add Task
-      geminiForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const val = geminiInput.value.trim();
-        if (!val) return;
-        taskCount += 1;
-        nextLine.textContent = val;
-
-        const item = document.createElement('div');
-        item.setAttribute('role', 'button');
-        item.setAttribute('tabindex', '0');
-        item.className = 'task-item w-full rounded-md bg-dark-surface-container-low/75 border border-dark-outline-variant/30 p-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high/85 cursor-pointer flex flex-col gap-gutter-xs';
-        item.innerHTML =
-          '<header class="flex items-center justify-between gap-gutter-sm">' +
-          '<h3 class="font-label text-label-lg text-dark-on-surface">' + taskCount + '. Gemini Task</h3>' +
-          '<span class="font-mono text-label-sm text-dark-secondary tabular-nums">Queued</span>' +
-          '</header>' +
-          '<p class="font-body text-body-md text-dark-on-surface-variant"></p>';
-        item.querySelector('p').textContent = val;
-        queueList.appendChild(item);
-
-        queueCountBadge.textContent = taskCount + ' tasks';
-        queueDockLabel.textContent = 'Queue (' + taskCount + ')';
-        geminiInput.value = '';
-      });
-
-      // Gemini Cue Pin / Skip
-      pinCueBtn.addEventListener('click', function () {
-        activeLine.textContent = suggestionText.textContent.replace(/^"|"$/g, '');
-        suggestionIdx = (suggestionIdx + 1) % suggestions.length;
-        suggestionText.textContent = suggestions[suggestionIdx];
-      });
-      skipCueBtn.addEventListener('click', function () {
-        suggestionIdx = (suggestionIdx + 1) % suggestions.length;
-        suggestionText.textContent = suggestions[suggestionIdx];
-      });
-
-      // Play / Pause Auto-Scroll
-      playScrollBtn.addEventListener('click', function () {
-        isScrolling = !isScrolling;
-        playScrollIcon.textContent = isScrolling ? 'pause' : 'play_arrow';
-        playScrollLabel.textContent = isScrolling ? 'Scrolling' : 'Paused';
-      });
-
-      let lastFrameTime = performance.now();
-      function autoScrollStep(now) {
-        const dt = (now - lastFrameTime) / 1000;
-        lastFrameTime = now;
-        if (isScrolling && scriptEl.scrollHeight > scriptEl.clientHeight) {
-          const wpm = Number(speedSlider.value);
-          const pxPerSec = (wpm / 135) * 14;
-          scriptEl.scrollTop += pxPerSec * dt;
-          if (scriptEl.scrollTop + scriptEl.clientHeight >= scriptEl.scrollHeight - 1) {
-            scriptEl.scrollTop = 0;
-          }
-        }
-        requestAnimationFrame(autoScrollStep);
-      }
-      requestAnimationFrame(autoScrollStep);
-
-      // Sliders
-      speedSlider.addEventListener('input', function () {
-        speedValue.textContent = speedSlider.value;
-        wpmBadge.textContent = speedSlider.value + ' WPM';
-      });
-      sizeSlider.addEventListener('input', function () {
-        sizeValue.textContent = sizeSlider.value + 'px';
-        activeLine.style.fontSize = sizeSlider.value + 'px';
-        activeLine.style.lineHeight = Math.round(Number(sizeSlider.value) * 1.32) + 'px';
-      });
-      opacitySlider.addEventListener('input', function () {
-        const pct = opacitySlider.value;
-        opacityValue.textContent = pct + '%';
-        opacityBadge.textContent = pct + '% opacity';
-        prompterCard.style.backgroundColor = 'rgba(37, 22, 70, ' + (Number(pct) / 100) + ')';
-      });
-
-      // Recording Timer
-      function formatTime(sec) {
-        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        return h + ':' + m + ':' + s;
-      }
-      setInterval(function () {
-        if (!isRecording) return;
-        secondsElapsed += 1;
-        recTimer.textContent = formatTime(secondsElapsed);
-      }, 1000);
-
-      recordBtn.addEventListener('click', function () {
-        isRecording = !isRecording;
-        recordBtnLabel.textContent = isRecording ? 'Stop recording' : 'Start recording';
-        recStatusLabel.textContent = isRecording ? 'REC' : 'STANDBY';
-        recDot.style.opacity = isRecording ? '1' : '0.4';
-      });
-    })();
-  </script>
-
-
+  <script src="app.js"></script>
 </body></html>
