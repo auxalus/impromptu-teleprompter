@@ -65,7 +65,7 @@
   const resetScrollBtn = document.getElementById('reset-scroll-btn');
 
   const speedSlider = document.getElementById('speed-slider');
-  const speedValue = document.getElementById('speed-value');
+  const speedInput = document.getElementById('speed-input');
   const wpmBadge = document.getElementById('wpm-badge');
 
   const sizeSlider = document.getElementById('size-slider');
@@ -281,8 +281,11 @@
   }
 
   function applySliders() {
-    speedSlider.value = String(state.wpm);
-    speedValue.textContent = String(state.wpm);
+    const clampedSlider = Math.min(300, Math.max(40, state.wpm));
+    speedSlider.value = String(clampedSlider);
+    if (document.activeElement !== speedInput) {
+      speedInput.value = String(state.wpm);
+    }
     wpmBadge.textContent = state.wpm + ' WPM';
 
     sizeSlider.value = String(state.fontSize);
@@ -626,8 +629,36 @@
 
   speedSlider.addEventListener('input', function () {
     state.wpm = Number(speedSlider.value);
+    speedInput.value = String(state.wpm);
     applySliders();
     saveState();
+  });
+
+  function commitCustomWpm(enforceClamp) {
+    const parsed = parseInt(speedInput.value, 10);
+    if (Number.isNaN(parsed)) {
+      if (enforceClamp) speedInput.value = String(state.wpm);
+      return;
+    }
+    const nextWpm = enforceClamp ? Math.min(500, Math.max(10, parsed)) : Math.max(1, parsed);
+    state.wpm = nextWpm;
+    if (enforceClamp) speedInput.value = String(nextWpm);
+    applySliders();
+    saveState();
+  }
+
+  speedInput.addEventListener('input', function () {
+    commitCustomWpm(false);
+  });
+  speedInput.addEventListener('change', function () {
+    commitCustomWpm(true);
+  });
+  speedInput.addEventListener('blur', function () {
+    commitCustomWpm(true);
+  });
+  wpmBadge.addEventListener('click', function () {
+    speedInput.focus();
+    speedInput.select();
   });
 
   sizeSlider.addEventListener('input', function () {

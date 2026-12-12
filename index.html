@@ -250,7 +250,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button id="reset-scroll-btn" type="button" title="Reset to top" class="inline-flex items-center justify-center rounded-full bg-dark-surface-container-high/70 border border-dark-outline-variant/40 w-7 h-7 text-dark-on-surface hover:bg-dark-surface-bright transition-colors">
               <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
             </button>
-            <span id="wpm-badge" class="font-mono text-mono-md text-dark-secondary tabular-nums">135 WPM</span>
+            <span id="wpm-badge" title="Click to enter custom WPM" class="font-mono text-mono-md text-dark-secondary tabular-nums cursor-pointer hover:underline">135 WPM</span>
             <span id="opacity-badge" class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">55% opacity</span>
           </div>
         </header>
@@ -388,12 +388,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span id="play-scroll-label">Paused</span>
         </button>
 
-        <!-- Scroll Speed Slider -->
-        <label class="flex items-center gap-gutter-sm">
-          <span class="font-label text-label-sm text-dark-on-surface-variant">Speed</span>
-          <input id="speed-slider" type="range" min="80" max="220" value="135" step="5" class="w-20 accent-dark-secondary cursor-pointer">
-          <span id="speed-value" class="font-mono text-label-sm text-dark-on-surface tabular-nums">135</span>
-        </label>
+        <!-- Scroll Speed Slider + Custom WPM Input -->
+        <div class="flex items-center gap-gutter-sm">
+          <label for="speed-slider" class="font-label text-label-sm text-dark-on-surface-variant">Speed</label>
+          <input id="speed-slider" type="range" min="40" max="300" value="135" step="5" class="w-20 accent-dark-secondary cursor-pointer">
+          <input id="speed-input" type="number" min="10" max="500" step="1" value="135" aria-label="Custom words per minute" title="Enter custom WPM (10–500)" class="w-14 rounded-md bg-dark-surface-container-lowest/75 border border-dark-outline-variant/50 px-1.5 py-0.5 text-center font-mono text-label-sm text-dark-on-surface tabular-nums focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
+        </div>
 
         <!-- Text Size Slider -->
         <label class="flex items-center gap-gutter-sm">
