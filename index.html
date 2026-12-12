@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CueCam Studio — Live Video Gemini Teleprompter</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2319083A'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23C4CE4D'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -153,7 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Background Live Video Layer (Webcam Stream + Studio Fallback) -->
     <div class="absolute inset-0 z-0">
-      <img id="studio-feed-fallback" src="https://lh3.googleusercontent.com/aida/ALJJyrAqP1JL5XRn8fSJp8P1NL8CV1OR8jd1th56nHcokC8DkOq5uPKU5DvKdMpZ0Tg5Xn9WSyQ4_gUglXLCa05-UhNSrx8YfU-WbNoXSd2iM4ESYL6wHc7IKFFBhZgtJ5CFc1laDeNmZdzRsBAyWxgfTma9xLn2IQFNlmiqbyWXsiCIm06btmqo5be93jInRSWvhUH0g8RUu56G2WJD1eDStFTUFizmE_6f6frjOka-_QyfaYjWrt-MNV9b35UBwTGlGg" alt="Live studio presenter camera feed" class="w-full h-full object-cover">
+      <div id="studio-feed-fallback" class="w-full h-full bg-[radial-gradient(circle_at_30%_25%,rgba(196,206,77,0.16),transparent_45%),radial-gradient(circle_at_75%_70%,rgba(191,196,240,0.18),transparent_50%),linear-gradient(135deg,#130235_0%,#251646_50%,#19083A_100%)]"></div>
       <video id="live-webcam-video" autoplay muted playsinline hidden class="w-full h-full object-cover scale-x-[-1]"></video>
       <!-- Subtle vignette scrim for HUD legibility -->
       <div class="absolute inset-0 bg-dark-scrim/35 pointer-events-none"></div>
@@ -170,14 +171,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container/75 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
           <span class="material-symbols-outlined text-body-lg text-dark-on-surface-variant" aria-hidden="true">photo_camera</span>
-          <select id="camera-select" aria-label="Select camera" class="bg-transparent border-0 p-0 pr-gutter-md text-label-sm font-label text-dark-on-surface focus:ring-0 cursor-pointer max-w-[180px] truncate">
+          <select id="camera-select" aria-label="Select camera" class="bg-transparent border-0 p-0 pr-6 text-label-sm font-label text-dark-on-surface focus:ring-0 cursor-pointer max-w-[180px] truncate">
             <option value="default" class="bg-dark-surface-container text-dark-on-surface">Default Camera</option>
           </select>
         </div>
 
         <div class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-surface-container/75 backdrop-blur-md border border-dark-outline-variant/40 px-gutter-md py-gutter-xs">
           <span class="material-symbols-outlined text-body-lg text-dark-on-surface-variant" aria-hidden="true">mic</span>
-          <select id="mic-select" aria-label="Select microphone" class="bg-transparent border-0 p-0 pr-gutter-md text-label-sm font-label text-dark-on-surface focus:ring-0 cursor-pointer max-w-[180px] truncate">
+          <select id="mic-select" aria-label="Select microphone" class="bg-transparent border-0 p-0 pr-6 text-label-sm font-label text-dark-on-surface focus:ring-0 cursor-pointer max-w-[180px] truncate">
             <option value="default" class="bg-dark-surface-container text-dark-on-surface">Default Microphone</option>
           </select>
         </div>
@@ -346,10 +347,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <p class="font-body text-body-md text-dark-on-surface-variant">
           Add a Gemini API key to generate live talking points with <code class="font-mono text-dark-secondary">gemini-2.5-flash</code>. Stored only in your browser's <code class="font-mono">localStorage</code>.
         </p>
-        <label class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-dark-on-surface-variant">Gemini API Key</span>
-          <input id="gemini-api-key-input" type="password" placeholder="AIza..." class="w-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant/60 px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
-        </label>
+        <form onsubmit="return false;" class="flex flex-col gap-gutter-xs">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant">Gemini API Key</span>
+            <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="AIza..." class="w-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant/60 px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-dark-secondary focus:ring-1 focus:ring-dark-secondary">
+          </label>
+        </form>
         <div class="flex items-center justify-between gap-gutter-sm">
           <button id="clear-gemini-key-btn" type="button" class="rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-dark-error hover:underline">Clear key</button>
           <button id="save-gemini-key-btn" type="button" class="rounded-full bg-dark-secondary text-dark-on-secondary px-gutter-lg py-gutter-xs font-label text-label-lg hover:bg-dark-tertiary">Save</button>
