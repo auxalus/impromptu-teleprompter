@@ -109,6 +109,21 @@
   const closePreviewModalBtn = document.getElementById('close-preview-modal-btn');
   const recordedPreviewVideo = document.getElementById('recorded-preview-video');
 
+  const uploadDocBtn = document.getElementById('upload-doc-btn');
+  const uploadDocModal = document.getElementById('upload-doc-modal');
+  const closeUploadModalBtn = document.getElementById('close-upload-modal-btn');
+  const cancelUploadModalBtn = document.getElementById('cancel-upload-modal-btn');
+  const docDropzone = document.getElementById('doc-dropzone');
+  const docFileInput = document.getElementById('doc-file-input');
+  const docFileDetails = document.getElementById('doc-file-details');
+  const docFileNameEl = document.getElementById('doc-file-name');
+  const docFileMetaEl = document.getElementById('doc-file-meta');
+  const docSplitMode = document.getElementById('doc-split-mode');
+  const docImportMode = document.getElementById('doc-import-mode');
+  const docPreviewList = document.getElementById('doc-preview-list');
+  const docUploadError = document.getElementById('doc-upload-error');
+  const confirmUploadDocBtn = document.getElementById('confirm-upload-doc-btn');
+
   // Runtime State
   let state = loadState();
   let activeStream = null;
@@ -120,6 +135,7 @@
   let secondsElapsed = 0;
   let timerInterval = null;
   let suggestionIdx = 0;
+  let pendingUploadDoc = null;
 
   function loadState() {
     try {
@@ -744,6 +760,142 @@
     geminiModal.hidden = true;
   });
 
+  // Upload Text Document Modal
+  function parseDocumentCues(rawText, splitMode) {
+    const normalized = rawText.replace(/\r\n/g, '\n').trim();
+    if (!normalized) return [];
+    const splitter = splitMode === 'lines' ? /\n+/ : /\n\s*\n+/;
+    return normalized
+      .split(splitter)
+      .map(function (chunk) { return chunk.replace(/\s*\n\s*/g, ' ').trim(); })
+      .filter(Boolean);
+  }
+
+  function renderUploadPreview() {
+    if (!pendingUploadDoc) return;
+    const cues = parseDocumentCues(pendingUploadDoc.text, docSplitMode.value);
+    docPreviewList.innerHTML = '';
+
+    if (cues.length === 0) {
+      docUploadError.textContent = 'No readable text cues were found in this file.';
+      docUploadError.hidden = false;
+      confirmUploadDocBtn.disabled = true;
+      docFileMetaEl.textContent = '0 cues';
+      return;
+    }
+
+    docUploadError.hidden = true;
+    confirmUploadDocBtn.disabled = false;
+    docFileMetaEl.textContent = cues.length + (cues.length === 1 ? ' cue' : ' cues') + ' • ' + pendingUploadDoc.sizeLabel;
+
+    cues.slice(0, 12).forEach(function (cue, idx) {
+      const item = document.createElement('div');
+      item.className = 'rounded bg-dark-surface-container/70 px-gutter-sm py-gutter-xs text-dark-on-surface';
+      item.textContent = (idx + 1) + '. ' + cue;
+      docPreviewList.appendChild(item);
+    });
+
+    if (cues.length > 12) {
+      const more = document.createElement('div');
+      more.className = 'font-label text-label-sm text-dark-secondary px-gutter-sm py-gutter-xs';
+      more.textContent = '+ ' + (cues.length - 12) + ' more cues';
+      docPreviewList.appendChild(more);
+    }
+  }
+
+  function handleUploadedFile(file) {
+    if (!file) return;
+    docUploadError.hidden = true;
+
+    const reader = new FileReader();
+    reader.onload = function () {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const kb = Math.max(0.1, file.size / 1024).toFixed(1);
+      pendingUploadDoc = {
+        name: file.name,
+        title: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim() || state.title,
+        sizeLabel: kb + ' KB',
+        text: text
+      };
+      docFileNameEl.textContent = file.name;
+      docFileDetails.hidden = false;
+      renderUploadPreview();
+    };
+    reader.onerror = function () {
+      docUploadError.textContent = 'Could not read that file. Please try a plain text document.';
+      docUploadError.hidden = false;
+      confirmUploadDocBtn.disabled = true;
+    };
+    reader.readAsText(file);
+  }
+
+  function openUploadModal() {
+    uploadDocModal.hidden = false;
+  }
+
+  function closeUploadModal() {
+    uploadDocModal.hidden = true;
+  }
+
+  uploadDocBtn.addEventListener('click', openUploadModal);
+  closeUploadModalBtn.addEventListener('click', closeUploadModal);
+  cancelUploadModalBtn.addEventListener('click', closeUploadModal);
+
+  docDropzone.addEventListener('click', function () {
+    docFileInput.click();
+  });
+  docDropzone.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      docFileInput.click();
+    }
+  });
+  docFileInput.addEventListener('change', function () {
+    if (docFileInput.files && docFileInput.files[0]) {
+      handleUploadedFile(docFileInput.files[0]);
+    }
+  });
+
+  docDropzone.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    docDropzone.classList.add('border-dark-secondary', 'bg-dark-surface-container-high/50');
+  });
+  docDropzone.addEventListener('dragleave', function () {
+    docDropzone.classList.remove('border-dark-secondary', 'bg-dark-surface-container-high/50');
+  });
+  docDropzone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    docDropzone.classList.remove('border-dark-secondary', 'bg-dark-surface-container-high/50');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleUploadedFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  docSplitMode.addEventListener('change', renderUploadPreview);
+
+  confirmUploadDocBtn.addEventListener('click', function () {
+    if (!pendingUploadDoc) return;
+    const cues = parseDocumentCues(pendingUploadDoc.text, docSplitMode.value);
+    if (cues.length === 0) return;
+
+    if (docImportMode.value === 'append') {
+      state.lines = state.lines.concat(cues);
+    } else {
+      state.title = pendingUploadDoc.title;
+      state.lines = cues;
+      state.activeIndex = 0;
+    }
+
+    saveState();
+    renderScript();
+    if (docImportMode.value === 'replace') {
+      scriptEl.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      scrollToActiveLine();
+    }
+    closeUploadModal();
+  });
+
   // Keyboard Shortcuts
   document.addEventListener('keydown', function (e) {
     const tag = (e.target && e.target.tagName) || '';
@@ -780,6 +932,7 @@
       scriptModal.hidden = true;
       geminiModal.hidden = true;
       previewModal.hidden = true;
+      uploadDocModal.hidden = true;
       recordedPreviewVideo.pause();
     }
   });
